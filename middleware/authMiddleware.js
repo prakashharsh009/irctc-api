@@ -1,5 +1,11 @@
+require('dotenv').config();
 const jwt = require('jsonwebtoken');
-const JWT_SECRET = 'supersecret123'; // must match your login code
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required');
+}
 
 module.exports = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -12,7 +18,6 @@ module.exports = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    console.log('✅ Middleware >> Decoded JWT:', decoded); // 🔍 DEBUG
 
     // ✅ Properly attach both userId and role
     req.user = {

@@ -8,7 +8,8 @@ exports.createTrain = async (req, res) => {
     const savedTrain = await train.save();
     res.status(201).json(savedTrain);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(400).json({ error: 'Failed to create train. Please check your input and try again.' });
   }
 };
 
@@ -18,7 +19,8 @@ exports.getAllTrains = async (req, res) => {
     const trains = await Train.find();
     res.json(trains);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Failed to retrieve trains. Please try again.' });
   }
 };
 
@@ -29,7 +31,8 @@ exports.getTrainById = async (req, res) => {
     if (!train) return res.status(404).json({ error: 'Train not found' });
     res.json(train);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Failed to retrieve train. Please try again.' });
   }
 };
 
@@ -40,7 +43,8 @@ exports.updateTrain = async (req, res) => {
     if (!updated) return res.status(404).json({ error: 'Train not found' });
     res.json(updated);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(400).json({ error: 'Failed to update train. Please check your input and try again.' });
   }
 };
 
@@ -51,6 +55,7 @@ exports.deleteTrain = async (req, res) => {
     if (!deleted) return res.status(404).json({ error: 'Train not found' });
     res.json({ message: 'Train deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Failed to delete train. Please try again.' });
   }
 };

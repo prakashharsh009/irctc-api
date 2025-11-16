@@ -3,6 +3,16 @@ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 
+// Validate required environment variables
+const requiredEnvVars = ['MONGO_URI', 'PORT', 'JWT_SECRET'];
+const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
+
+if (missingEnvVars.length > 0) {
+  console.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
+  console.error('Please ensure all required environment variables are set in your .env file');
+  process.exit(1);
+}
+
 const app = express();
 app.use(express.json());
 
@@ -14,10 +24,18 @@ mongoose.connect(process.env.MONGO_URI, {
   useUnifiedTopology: true
 }).then(() => {
   console.log('✅ MongoDB Connected');
-  app.listen(process.env.PORT, () =>
-    console.log(`🚆 Server running on port ${process.env.PORT}`)
+  const port = process.env.PORT || 3000;
+  app.listen(port, () =>
+    console.log(`🚆 Server running on port ${port}`)
   );
-}).catch(err => console.error('MongoDB connection error:', err));
+}).catch(err => {
+  // Don't expose connection string details in error
+  console.error('❌ MongoDB connection failed. Please check your MONGO_URI configuration.');
+  if (process.env.NODE_ENV === 'development') {
+    console.error('Development error details:', err.message);
+  }
+  process.exit(1);
+});
 
 
 //TRAIN MODULE

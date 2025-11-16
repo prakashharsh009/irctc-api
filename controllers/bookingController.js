@@ -46,9 +46,6 @@ exports.bookSeat = async (req, res) => {
       return res.status(400).json({ error: 'No seats available in this class' });
     }
 
-    //DEBUG LOGS
-    console.log("🛑 req.user:", req.user);
-
     // Book the seat
     const newBooking = new Booking({
       pnr: generatePNR(),
@@ -84,9 +81,8 @@ exports.bookSeat = async (req, res) => {
 });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
-
-    
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Booking failed. Please try again.' });
   }
 };
 
@@ -116,7 +112,8 @@ exports.getBookingByPNR = async (req, res) => {
       isCancelled: booking.isCancelled
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Failed to retrieve booking. Please try again.' });
   }
 };
 
@@ -185,7 +182,8 @@ exports.cancelBooking = async (req, res) => {
 
     res.json({ message: 'Booking cancelled successfully', pnr });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Failed to cancel booking. Please try again.' });
   }
 };
 
@@ -248,6 +246,7 @@ exports.getAllBookings = async (req, res) => {
     const bookings = await Booking.find(filter).populate('trainId');
     res.json(bookings);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Failed to retrieve bookings. Please try again.' });
   }
 };

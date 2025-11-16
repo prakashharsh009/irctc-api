@@ -3,8 +3,11 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
+const JWT_SECRET = process.env.JWT_SECRET;
 
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecret123'; // Replace in .env
+if (!JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required');
+}
 
 // Register new user
 exports.register = async (req, res) => {
@@ -27,7 +30,8 @@ exports.register = async (req, res) => {
 
     res.status(201).json({ message: 'Registration successful' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Registration failed. Please try again.' });
   }
 };
 
@@ -53,7 +57,8 @@ exports.login = async (req, res) => {
     res.status(200).json({ message: 'Login successful', token });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    // Don't expose internal error details
+    res.status(500).json({ error: 'Login failed. Please try again.' });
   }
 };
 
